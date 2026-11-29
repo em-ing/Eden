@@ -204,22 +204,16 @@ document.body.addEventListener("keydown", (e) => {
   }
   if (document.getElementById("menu").getAttribute("menu-open") == "true") {
     if (e.key == "Enter" && (document.getElementById("menu").getAttribute("menu-open") == "true")) {
-      e.preventDefault()
-      document.querySelector(".selected")
+      //e.preventDefault()
+      //document.querySelector(".selected")
     } else if (e.key == "ArrowUp" || e.key == "ArrowDown") {
       let current = document.querySelector(".selected");
       let currentId = parseInt(current.getAttribute("menu-btn-order"));
       let next;
       if (e.key == "ArrowDown") {
-        next = currentId+1;
-        if (next == HARDCODED_LAST_ELM_ID+1) {
-          next = 1;
-        }
+        next = (HARDCODED_LAST_ELM_ID == currentId) ? 1 : currentId+1;
       } else {
-        next = currentId-1
-        if (currentId == 1) {
-          next = HARDCODED_LAST_ELM_ID;
-        }
+        next = (currentId == 1) ? HARDCODED_LAST_ELM_ID : currentId-1; 
       }
       let nextElm = document.querySelector(`[menu-btn-order="${next}"]`)
       current.classList.remove("selected");
