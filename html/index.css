@@ -52,9 +52,24 @@ body {
 .menublock {
     display: block;
     position: fixed; 
-    width: 80vw;
+    width: 550px;
     height: 50vh;
     margin-left: 10vw;
     margin-top: 5vh;
     background-color: var(--mantle);
+}
+
+.menublock button {
+  background-color: var(--mantle);
+  width: 100%;
+  font-size: 18px;
+  color: var(--text);
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menublock .selected {
+  background-color: var(--crust);
+  border: 1px solid black;
 }

@@ -10,8 +10,10 @@
 <body>
 
     <div class="output" id="output"></div>
-    <div id="info" class="menublock closeable" style="display: none;">
-        shouldbehidden
+    <div id="menu" class="menublock closeable" style="display: none;" menu-open="false">
+        <button id="switchSession" class="selected" menu-btn-order="1">Switch Session</button>
+        <button menu-btn-order="2">Switch Model (WIP)</button>
+        <button menu-btn-order="3">Edit Tools (WIP)</button>
     </div>
     <div class="chatBar">
         <textarea

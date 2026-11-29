@@ -1,6 +1,6 @@
 const API = "http://localhost:8033/v1/chat/completions";
 const MODEL = "/home/em-/AI/LFM3-1.7B-Q6_K.gguf";
-
+const HARDCODED_LAST_ELM_ID = 3;
 let isGenerating = false;
 
 const messages = [
@@ -34,7 +34,9 @@ function addMessage(role, content = "") {
 }
 
 function createSelector() {
-  document.getElementById("info").style="display: block;"
+  let menu = document.getElementById("menu")
+  menu.style="display: block;"
+  menu.setAttribute("menu-open", true);
 }
 
 function closeActive() {
@@ -179,7 +181,6 @@ async function submit(val) {
   }
 }
 
-// Keyboard handling.
 chatInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
@@ -191,6 +192,9 @@ chatInput.addEventListener("keydown", (e) => {
       submit(value);
     }
   }
+});
+
+document.body.addEventListener("keydown", (e) => {
   if (e.altKey && e.key == "q") {
     e.preventDefault()
     createSelector()
@@ -198,4 +202,30 @@ chatInput.addEventListener("keydown", (e) => {
   if (e.key == "Escape") {
     closeActive()
   }
-});
+  if (document.getElementById("menu").getAttribute("menu-open") == "true") {
+    if (e.key == "Enter" && (document.getElementById("menu").getAttribute("menu-open") == "true")) {
+      e.preventDefault()
+      document.querySelector(".selected")
+    } else if (e.key == "ArrowUp" || e.key == "ArrowDown") {
+      let current = document.querySelector(".selected");
+      let currentId = parseInt(current.getAttribute("menu-btn-order"));
+      let next;
+      if (e.key == "ArrowDown") {
+        next = currentId+1;
+        if (next == HARDCODED_LAST_ELM_ID+1) {
+          next = 1;
+        }
+      } else if (e.key == "ArrowUp"){
+        next = currentId-1
+        if (currentId == 1) {
+          next = HARDCODED_LAST_ELM_ID;
+        }
+      }
+      let nextElm = document.querySelector(`[menu-btn-order="${next}"]`)
+      current.classList.remove("selected");
+      nextElm.classList.add("selected");
+    }
+  }
+
+})
+
