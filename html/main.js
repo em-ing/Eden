@@ -215,7 +215,7 @@ document.body.addEventListener("keydown", (e) => {
         if (next == HARDCODED_LAST_ELM_ID+1) {
           next = 1;
         }
-      } else if (e.key == "ArrowUp"){
+      } else {
         next = currentId-1
         if (currentId == 1) {
           next = HARDCODED_LAST_ELM_ID;
