@@ -6,7 +6,8 @@ let isGenerating = false;
 const messages = [
   {
     role: "system",
-    content: "You are Eden, an assistant built into the user's computer. You currently have no tools and can only speak to the user. More will be added later.",
+    content:
+      "You are Eden, an assistant built into the user's computer. You currently have no tools and can only speak to the user. More will be added later.",
   },
 ];
 
@@ -22,9 +23,9 @@ function addMessage(role, content = "") {
 
   message.className = `message ${role}`;
   if (role == "assistant") {
-    message.textContent = `Eden: ${content}`;    
+    message.textContent = `Eden: ${content}`;
   } else {
-    message.textContent = `${role}: ${content}`
+    message.textContent = `${role}: ${content}`;
   }
 
   output.appendChild(message);
@@ -34,16 +35,42 @@ function addMessage(role, content = "") {
 }
 
 function createSelector() {
-  let menu = document.getElementById("menu")
-  menu.style="display: block;"
+  let menu = document.getElementById("menu");
+  menu.style = "display: block;";
   menu.setAttribute("menu-open", true);
 }
 
 function closeActive() {
-  let things = document.querySelectorAll(".closeable")
+  let things = document.querySelectorAll(".closeable");
   for (let i = 0; i < things.length; i++) {
-    things[i].style = "display: none;"
+    things[i].style = "display: none;";
   }
+}
+
+async function fetchApi(messages, stream, temp, maxTokens) {
+  let res = await fetch(API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages: messages,
+      stream: stream,
+      temperature: temp,
+      max_tokens: maxTokens,
+    }),
+  });
+  if (!res.ok) {
+    const errorText = await response.text();
+    throw new Error(`HTTP ${response.status}: ${errorText}`);
+    return;
+  }
+  if (!res.body) {
+    throw new Error("Response has no readable stream.");
+    return;
+  }
+  return res;
 }
 
 async function submit(val) {
@@ -58,32 +85,11 @@ async function submit(val) {
   addMessage("User", val);
 
   const assistantMessage = addMessage("assistant");
-  // quick fix -- no clue what's happening
+  // Init w/ name. Can update later
   let fullResponse = "Eden: ";
 
   try {
-    const response = await fetch(API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: messages,
-        stream: true,
-        temperature: 0.1,
-        max_tokens: 2048,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP ${response.status}: ${errorText}`);
-    }
-
-    if (!response.body) {
-      throw new Error("Response has no readable stream.");
-    }
+    const response = await fetchApi(messages, true, 0.1, 2048);
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -163,14 +169,14 @@ async function submit(val) {
     }
   } catch (error) {
     assistantMessage.textContent = "Error: " + error.message;
+    // TODO: Impl custom CSS for failed msgs
     assistantMessage.classList.add("error");
 
     console.error("Chat error:", error);
 
-    // Remove the failed user message from history.
     messages.pop();
 
-    // Remove the empty assistant response from the UI.
+    // If its empty chuck it
     if (!fullResponse) {
       assistantMessage.textContent = "Error: " + error.message;
     }
@@ -196,14 +202,17 @@ chatInput.addEventListener("keydown", (e) => {
 
 document.body.addEventListener("keydown", (e) => {
   if (e.altKey && e.key == "q") {
-    e.preventDefault()
-    createSelector()
-  } 
+    e.preventDefault();
+    createSelector();
+  }
   if (e.key == "Escape") {
-    closeActive()
+    closeActive();
   }
   if (document.getElementById("menu").getAttribute("menu-open") == "true") {
-    if (e.key == "Enter" && (document.getElementById("menu").getAttribute("menu-open") == "true")) {
+    if (
+      e.key == "Enter" &&
+      document.getElementById("menu").getAttribute("menu-open") == "true"
+    ) {
       //e.preventDefault()
       //document.querySelector(".selected")
     } else if (e.key == "ArrowUp" || e.key == "ArrowDown") {
@@ -211,15 +220,13 @@ document.body.addEventListener("keydown", (e) => {
       let currentId = parseInt(current.getAttribute("menu-btn-order"));
       let next;
       if (e.key == "ArrowDown") {
-        next = (HARDCODED_LAST_ELM_ID == currentId) ? 1 : currentId+1;
+        next = HARDCODED_LAST_ELM_ID == currentId ? 1 : currentId + 1;
       } else {
-        next = (currentId == 1) ? HARDCODED_LAST_ELM_ID : currentId-1; 
+        next = currentId == 1 ? HARDCODED_LAST_ELM_ID : currentId - 1;
       }
-      let nextElm = document.querySelector(`[menu-btn-order="${next}"]`)
+      let nextElm = document.querySelector(`[menu-btn-order="${next}"]`);
       current.classList.remove("selected");
       nextElm.classList.add("selected");
     }
   }
-
-})
-
+});
