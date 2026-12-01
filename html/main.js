@@ -1,6 +1,7 @@
 const API = "http://localhost:8033/v1/chat/completions";
 const MODEL = "/home/em-/AI/LFM3-1.7B-Q6_K.gguf";
-const HARDCODED_LAST_ELM_ID = 3;
+const HARDCODED_LAST_ELM_ID = document.querySelectorAll("[menu-btn-order]").length;
+
 let isGenerating = false;
 
 const messages = [
