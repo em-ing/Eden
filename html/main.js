@@ -1,16 +1,21 @@
+import { messagesProxiedConstuctor } from "./lib/messages.js";
+
 const API = "http://localhost:8033/v1/chat/completions";
 const MODEL = "/home/em-/AI/LFM3-1.7B-Q6_K.gguf";
 const HARDCODED_LAST_ELM_ID = document.querySelectorAll("[menu-btn-order]").length;
 
 let isGenerating = false;
 
-const messages = [
+const messages = messagesProxiedConstuctor([
   {
     role: "system",
     content:
       "You are Eden, an assistant built into the user's computer. You currently have no tools and can only speak to the user. More will be added later.",
   },
-];
+], (updated) => {
+  // TODO: Make sessions save under id (from amount of active sessions + 1, so session0, sesision1, session2)
+  console.log(updated)
+})
 
 const chatInput = document.getElementById("chatInput");
 const output = document.getElementById("output");
@@ -18,6 +23,7 @@ const output = document.getElementById("output");
 function scrollToBottom() {
   output.scrollTop = output.scrollHeight;
 }
+
 
 function addMessage(role, content = "") {
   const message = document.createElement("p");
