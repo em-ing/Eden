@@ -20,7 +20,7 @@ const messages = messagesProxiedConstuctor([
 const chatInput = document.getElementById("chatInput");
 const output = document.getElementById("output");
 
-function scrollToBottom() {
+const scrollToBottom = () => {
   output.scrollTop = output.scrollHeight;
 }
 
@@ -29,13 +29,8 @@ function addMessage(role, content = "") {
   const message = document.createElement("p");
 
   message.className = `message ${role}`;
-  if (role == "assistant") {
-    message.textContent = `Eden: ${content}`;
-  } else {
-    message.textContent = `${role}: ${content}`;
-  }
-
-  output.appendChild(message);
+  message.textContent = `${role == "assistant" ? "Eden" : role}: ${content}`;
+  output.append(message);
   scrollToBottom();
 
   return message;
