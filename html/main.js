@@ -211,13 +211,7 @@ document.body.addEventListener("keydown", (e) => {
     closeActive();
   }
   if (document.getElementById("menu").getAttribute("menu-open") == "true") {
-    if (
-      e.key == "Enter" &&
-      document.getElementById("menu").getAttribute("menu-open") == "true"
-    ) {
-      //e.preventDefault()
-      //document.querySelector(".selected")
-    } else if (e.key == "ArrowUp" || e.key == "ArrowDown") {
+    if (e.key == "ArrowUp" || e.key == "ArrowDown") {
       let current = document.querySelector(".selected");
       let currentId = parseInt(current.getAttribute("menu-btn-order"));
       let next;
