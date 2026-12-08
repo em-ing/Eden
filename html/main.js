@@ -2,28 +2,31 @@ import { messagesProxiedConstuctor } from "./lib/messages.js";
 
 const API = "http://localhost:8033/v1/chat/completions";
 const MODEL = "/home/em-/AI/LFM3-1.7B-Q6_K.gguf";
-const HARDCODED_LAST_ELM_ID = document.querySelectorAll("[menu-btn-order]").length;
+const HARDCODED_LAST_ELM_ID =
+  document.querySelectorAll("[menu-btn-order]").length;
 
 let isGenerating = false;
 
-const messages = messagesProxiedConstuctor([
-  {
-    role: "system",
-    content:
-      "You are Eden, an assistant built into the user's computer. You currently have no tools and can only speak to the user. More will be added later.",
+const messages = messagesProxiedConstuctor(
+  [
+    {
+      role: "system",
+      content:
+        "You are Eden, an assistant built into the user's computer. You currently have no tools and can only speak to the user. More will be added later.",
+    },
+  ],
+  (updated) => {
+    // TODO: Make sessions save under id (from amount of active sessions + 1, so session0, sesision1, session2)
+    console.log(updated);
   },
-], (updated) => {
-  // TODO: Make sessions save under id (from amount of active sessions + 1, so session0, sesision1, session2)
-  console.log(updated)
-})
+);
 
 const chatInput = document.getElementById("chatInput");
 const output = document.getElementById("output");
 
 const scrollToBottom = () => {
   output.scrollTop = output.scrollHeight;
-}
-
+};
 
 function addMessage(role, content = "") {
   const message = document.createElement("p");
@@ -211,14 +214,17 @@ document.body.addEventListener("keydown", (e) => {
     closeActive();
   }
   if (document.getElementById("menu").getAttribute("menu-open") == "true") {
-    if (["ArrowUp", "ArrowDown"].includes(e.key)  ) {
+    if (["ArrowUp", "ArrowDown"].includes(e.key)) {
       let current = document.querySelector(".selected");
       let currentId = parseInt(current.getAttribute("menu-btn-order"));
-      let next = (e.key == "ArrowDown") ? (
-        (HARDCODED_LAST_ELM_ID == currentId) ? 1 : currentId + 1
-      ) : (
-        currentId == 1 ? HARDCODED_LAST_ELM_ID : currentId-1
-      );
+      let next =
+        e.key == "ArrowDown"
+          ? HARDCODED_LAST_ELM_ID == currentId
+            ? 1
+            : currentId + 1
+          : currentId == 1
+            ? HARDCODED_LAST_ELM_ID
+            : currentId - 1;
       let nextElm = document.querySelector(`[menu-btn-order="${next}"]`);
       current.classList.remove("selected");
       nextElm.classList.add("selected");
